@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Travel Guide</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f0f8ff; margin: 0; padding: 0; }
+        header { background-color: #ff5733; color: white; padding: 15px; font-size: 24px; }
+        #searchBox { padding: 10px; width: 60%; margin-top: 10px; font-size: 16px; }
+        #placesContainer { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+        .place-card { border: 1px solid #ddd; padding: 15px; margin: 10px; width: 300px; background: white; box-shadow: 0px 4px 6px rgba(0,0,0,0.1); text-align: left; border-radius: 10px; }
+        .place-card img { width: 100%; height: 120px; border-radius: 8px; }
+        .buttons-container { display: flex; justify-content: space-between; margin-top: 10px; }
+        .buttons-container button { flex: 1; margin: 5px; padding: 8px; border: none; border-radius: 5px; cursor: pointer; }
+        .rating-btn { background: #ffc107; color: black; }
+         .direction-btn { background: #dc3545; color: white; }
+        .book-hotel-btn { background: #28a745; color: white; }
+        .view-map-btn { background: #007bff; color: white; }
+        .review-section { margin-top: 10px; }
+        .calculate-btn{background-color:lightsalmon; color: white; flex: 1; margin: 5px; padding: 4px; border: none; border-radius: 5px; cursor: pointer;}
+    </style>
+</head>
+<body>
+    <header>
+        India Travel Guide
+        <br>
+        <input type="text" id="searchBox" placeholder="Search for a place..." onkeyup="searchPlaces()">
+    </header>
+
+    <div id="placesContainer"></div>
+
+    <script>
+        const places = [
+            { name: "Manali", images: [" https://i.redd.it/lbbeb4dhtqx01.jpg"], bestSeason: "March - June", hotel: 3000, food: 1200, travel: 5000, map: "https://www.google.com/maps?q=Manali", foodSpecial: "Local Himachali Cuisine", hotels: "Top 5 Resorts in Manali" },
+            { name: "Goa", images: [" https://cdn.kimkim.com/files/a/images/7e6190c2f4ca72332f0ed33c8a706a0f7210d1d6/original-2fb99b9dec97e64b6516ed36fae562f7.jpg"], bestSeason: "October - March", hotel: 4000, food: 1500, travel: 7000, map: "https://www.google.com/maps?q=Goa", foodSpecial: "Seafood & Goan Cuisine", hotels: "Best Beach Resorts in Goa" },
+            { name: "Jaipur", images: [" https://www.agoda.com/wp-content/uploads/2024/05/Nahargarh-Fort-jaipur-india-1244x700.jpg"], bestSeason: "October - March", hotel: 3500, food: 1300, travel: 6000, map: "https://www.google.com/maps?q=Jaipur", foodSpecial: "Dal Baati Churma", hotels: "Luxury Hotels in Jaipur" },
+            { name: "Kerala", images: ["https://traveldudes.com/wp-content/uploads/2020/09/Kerala_Main.jpg"], bestSeason: "September - March", hotel: 3200, food: 1400, travel: 5500, map: "https://www.google.com/maps?q=Kerala", foodSpecial: "Kerala Sadya", hotels: "Best Resorts in Kerala" },
+            { name: "Rishikesh", images: ["https://tse1.mm.bing.net/th?id=OIP.8iV9okQnAaujk0nrESjMKgHaE8&pid=Api"], bestSeason: "October - April", hotel: 2800, food: 1100, travel: 4800, map: "https://www.google.com/maps?q=Rishikesh", foodSpecial: "Ayurvedic Cuisine", hotels: "Yoga Retreats in Rishikesh" },
+            { name: "Darjeeling", images: ["https://www.holidaymonk.com/wp-content/uploads/2021/07/Darjeeling.jpg"], bestSeason: "March - May", hotel: 3100, food: 1250, travel: 5300, map: "https://www.google.com/maps?q=Darjeeling", foodSpecial: "Momos & Thukpa", hotels: "Best Tea Estate Stays" },
+            { name: "Mysore", images: ["https://photographylife.com/wp-content/uploads/2015/07/DP2M0153c.jpg"], bestSeason: "October - February", hotel: 2900, food: 1150, travel: 5000, map: "https://www.google.com/maps?q=Mysore", foodSpecial: "Mysore Pak & Dosa", hotels: "Heritage Hotels in Mysore" },
+            { name: "Ajanta & Ellora", images: ["https://www.sahapedia.org/sites/default/files/Ajanta_Cave%2001_architecture_A_facade01_0.jpg"], bestSeason: "October - March", hotel: 2800, food: 1100, travel: 5000, map: "https://www.google.com/maps?q=Ajanta+Ellora", foodSpecial: "Local Maharashtrian Cuisine", hotels: "Best Stay Near Ajanta & Ellora" },
+            { name: "Varanasi", images: ["https://imgmedia.lbb.in/media/2023/06/649a9d912bfcb55aa19d8fc8_1687854481511.jpg"], bestSeason: "October - March", hotel: 3000, food: 1200, travel: 5200, map: "https://www.google.com/maps?q=Varanasi", foodSpecial: "Banarasi Paan & Chaat", hotels: "Best Hotels in Varanasi" },
+            { name: "Shimla", images: [" https://img.veenaworld.com/wp-content/uploads/2020/12/Best-Tourist-Places-to-Visit-in-Shimla-scaled.jpg"], bestSeason: "March - June", hotel: 3100, food: 1250, travel: 5100, map: "https://www.google.com/maps?q=Shimla", foodSpecial: "Chana Madra & Siddu", hotels: "Top Resorts in Shimla" },
+            { name: "Udaipur", images: ["https://www.worldatlas.com/upload/f8/a7/d8/shutterstock-744837868.jpg  "], bestSeason: "September - March", hotel: 3500, food: 1300, travel: 5500, map: "https://www.google.com/maps?q=Udaipur", foodSpecial: "Rajasthani Cuisine", hotels: "Luxury Hotels in Udaipur" },
+            { name: "Kolkata", images: [" https://deih43ym53wif.cloudfront.net/victoria-memorial-calcutta-india-shutterstock_538664986_43625d41cc.jpeg"], bestSeason: "October - February", hotel: 3200, food: 1250, travel: 5100, map: "https://www.google.com/maps?q=Kolkata", foodSpecial: "Bengali Sweets & Fish Curry", hotels: "Best Stays in Kolkata" },
+            { name: "Ooty", images: [" https://images.hindustantimes.com/img/2023/01/11/1600x900/mugi-jo-6qUltw7SjzM-unsplash_1669276738103_1673425680248_1673425680248.jpg"], bestSeason: "March - June", hotel: 3100, food: 1250, travel: 4700, map: "https://www.google.com/maps?q=Ooty", foodSpecial: "Ooty Homemade Chocolates", hotels: "Best Cottages in Ooty" },
+            { name: "Hampi", images: [" https://www.worldatlas.com/r/w1200/upload/ff/49/57/shutterstock-1509720656.jpg"], bestSeason: "October - February", hotel: 3200, food: 1300, travel: 4600, map: "https://www.google.com/maps?q=Hampi", foodSpecial: "Karnataka Cuisine", hotels: "Best Heritage Hotels in Hampi" },
+            { name: "Jaisalmer", images: [" https://www.themaharajaexpress.org/blog/wp-content/uploads/2018/05/Raj-Mahal-Palace-Jaisalmer.jpg"], bestSeason: "November - March", hotel: 3500, food: 1400, travel: 5000, map: "https://www.google.com/maps?q=Jaisalmer", foodSpecial: "Rajasthani Thali", hotels: "Luxury Desert Camps in Jaisalmer" },
+            { name: "Kokan", images: [" https://ik.imagekit.io/5tgxhsqev/saffronstays-media/image/upload/collections/c2cufnugdvhtv7fm9ljk?tr=w-800,h-460,q-62,f-webp"], bestSeason: "October - May", hotel: 2800, food: 1100, travel: 4500, map: "https://www.google.com/maps?q=Kokan", foodSpecial: "Malvani Cuisine", hotels: "Best Beach Resorts in Kokan" },
+            { name: "Malvan", images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTtCdAHVI4EgBpq2feIC3Lm9EgmAdyn2xgKQ&s "], bestSeason: "November - April", hotel: 2900, food: 1200, travel: 4600, map: "https://www.google.com/maps?q=Malvan", foodSpecial: "Seafood Specialties", hotels: "Top Resorts in Malvan" },
+            { name: "Raigad", images: [" https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZupUZA9kOh5qJ2aTY8HfDf0bsVzU-xUCRmQ&s"], bestSeason: "October - February", hotel: 2500, food: 1000, travel: 4000, map: "https://www.google.com/maps?q=Raigad", foodSpecial: "Maharashtrian Thali", hotels: "Best Resorts near Raigad" },
+            { name: "Janjira", images: [" https://alibagtourism.com/wp-content/uploads/2023/02/Murud-Janjira-fort-1.jpg"], bestSeason: "October - March", hotel: 2700, food: 1100, travel: 4200, map: "https://www.google.com/maps?q=Janjira", foodSpecial: "Konkani Seafood", hotels: "Top Stay Options in Janjira" },
+            { name: "Harishchandra Gad", images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrJjmL_UZfSw0Y6c6-S6TiAV61i_zc6ny58Q&s "], bestSeason: "October - February", hotel: 2000, food: 900, travel: 3500, map: "https://www.google.com/maps?q=Harishchandra+Gad", foodSpecial: "Local Maharashtrian Dishes", hotels: "Camping & Lodges in Harishchandra Gad" },
+            { name: "Balaji Mandir", images: [" https://static.langimg.com/photo/90983418/90983418.jpg?imgsize=120124"], bestSeason: "Year-round", hotel: 2300, food: 1000, travel: 3800, map: "https://www.google.com/maps?q=Balaji+Mandir", foodSpecial: "Traditional South Indian Cuisine", hotels: "Nearby Hotels & Dharamshalas" },
+            { name: "Pandharpur", images: [" https://swarajya.gumlet.io/swarajya/2021-08/ebbccb3b-bff0-4f5d-ad93-3a6127592e21/Screenshot_2021_07_24_at_7_59_37_PM.png?w=1200&h=675&auto=format%2Ccompress&fit=max&enlarge=true"], bestSeason: "Year-round", hotel: 2400, food: 1100, travel: 3900, map: "https://www.google.com/maps?q=Pandharpur", foodSpecial: "Maharashtrian Vegetarian Food", hotels: "Pilgrim Stay Options in Pandharpur" },
+            { name: "Kashmir", images: [" https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3L_vfZYG-s0LJ6NYxD2J4eRrg8E_kdura4Q&s"], bestSeason: "April - October", hotel: 5000, food: 1800, travel: 8000, map: "https://www.google.com/maps?q=Kashmir" },
+            { name: "Leh-Ladakh", images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQoruK1voJcWC36nxsF4u7_7oqS97Ujy5Fuuw&s "], bestSeason: "May - September", hotel: 5500, food: 2000, travel: 9000, map: "https://www.google.com/maps?q=Leh+Ladakh" },
+            { name: "Mahabaleshwar", images: ["https://s7ap1.scene7.com/is/image/incredibleindia/pratapgarh-fort-mahabaleshwar-maharashtra-1-attr-nearby?qlt=82&ts=1726668880856 "], bestSeason: "September - June", hotel: 3500, food: 1300, travel: 4500, map: "https://www.google.com/maps?q=Mahabaleshwar" },
+            { name: "Ooty", images: ["https://images.hindustantimes.com/img/2023/01/11/1600x900/mugi-jo-6qUltw7SjzM-unsplash_1669276738103_1673425680248_1673425680248.jpg "], bestSeason: "October - June", hotel: 3200, food: 1400, travel: 4600, map: "https://www.google.com/maps?q=Ooty" },
+            { name: "Chikmagalur", images: ["https://nammatrip.in/wp-content/uploads/2024/04/chikmaglur.jpg "], bestSeason: "September - May", hotel: 2800, food: 1200, travel: 4300, map: "https://www.google.com/maps?q=Chikmagalur" },
+            { name: "Gangtok", images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTg1mBTpcTolndnp9xq-oU2rhODjn1uNtxzNg&s "], bestSeason: "March - June", hotel: 4000, food: 1500, travel: 6000, map: "https://www.google.com/maps?q=Gangtok", famousFor: "Tsomgo Lake, Rumtek Monastery, MG Marg" },
+            { name: "Shillong", images: [" https://www.abhibus.com/blog/wp-content/uploads/2023/08/Shillong0A-696x464.jpg"], bestSeason: "October - April", hotel: 3500, food: 1400, travel: 5500, map: "https://www.google.com/maps?q=Shillong", famousFor: "Umiam Lake, Elephant Falls, Living Root Bridges" },
+            { name: "Taj Mahal, Agra", images: [" https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzAvskouPCjc1yqi7RZXo1epRubv293w48eg&s"], bestSeason: "October - March", hotel: 4000, food: 1500, travel: 6000, map: "https://www.google.com/maps?q=Taj+Mahal", famousFor: "Symbol of Love, Mughal Architecture" },
+            { name: "Gulmarg  ", images: [" https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSl-gafb58QF2IpWD87VW77U4QrbACvlOJmMQ&s"], bestSeason: "December - March", hotel: 4500, food: 1600, travel: 7000, map: "https://www.google.com/maps?q=Gulmarg", famousFor: "Skiing, Snow, Scenic Beauty" },
+            { name: "Tarkarli ", images: [" https://malvanexplorer.com/wp-content/uploads/2022/11/b1.jpg"], bestSeason: "October - March", hotel: 3000, food: 1200, travel: 5000, map: "https://www.google.com/maps?q=Tarkarli", famousFor: "Beaches, Scuba Diving" },
+            { name: "Chittorgarh", images: ["https://i.ytimg.com/vi/kWXTjQUBV5o/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAq_f4wbYj5hEYC8wRHmGm140Ndnw "], bestSeason: "October - March", hotel: 3500, food: 1400, travel: 5500, map: "https://www.google.com/maps?q=Chittorgarh", famousFor: "Historic Fort, Rajputana Heritage" },
+            { name: "Bandhavgarh National Park", images: [" https://3.imimg.com/data3/YB/QT/MY-11265563/bandhavgarh-national-park.jpg"], bestSeason: "October - June", hotel: 5000, food: 1800, travel: 8000, map: "https://www.google.com/maps?q=Bandhavgarh", famousFor: "Tigers, Wildlife Safari" },
+            { name: "Dudhsagar Waterfalls", images: ["  https://escape2explore.s3.ap-south-1.amazonaws.com/UpdatedMedia/dfd94b26-04d0-4ccd-b5df-05d5c5ef5f4a.webp "], bestSeason: "July - October", hotel: 3000, food: 1200, travel: 5000, map: "https://www.google.com/maps?q=Dudhsagar", famousFor: "Majestic Waterfalls, Trekking" },
+            { name: "Sundarbans ", images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6oMzknyTZmQk4ADv0472_8LGuBjqJQ6Zpsg&s "], bestSeason: "September - March", hotel: 4000, food: 1500, travel: 6000, map: "https://www.google.com/maps?q=Sundarbans", famousFor: "Mangrove Forests, Wildlife" },
+            { name: "Lahaul & Spiti ", images: [" https://discoverkullumanali.in/wp-content/uploads/2020/12/Trilokinath-Temple-in-Lahaul-valley-of-Himachal-in-winter-1037x530.jpg"], bestSeason: "June - September", hotel: 3500, food: 1400, travel: 5500, map: "https://www.google.com/maps?q=Lahaul+Spiti", famousFor: "Scenic Landscapes, Monasteries" },
+            { name: "Cherrapunji  ", images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYLbyH-nfNXFJFxVpOzan6PCYrCOJ4bJrmbA&s "], bestSeason: "June - September", hotel: 3500, food: 1400, travel: 5000, map: "https://www.google.com/maps?q=Cherrapunji", famousFor: "Heavy Rainfall, Living Root Bridges" },
+            { name: "Ziro Valley ", images: ["https://s3.india.com/wp-content/uploads/2024/08/fasinating-fact-about-ziro.jpg?impolicy=Medium_Widthonly&w=350&h=263 "], bestSeason: "September - April", hotel: 4000, food: 1500, travel: 6000, map: "https://www.google.com/maps?q=Ziro+Valley", famousFor: "Scenic Beauty, Music Festival" },
+            { name: "Kanyakumari", images: [" https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ--n1gBaZ4O-C4tWxu0sMQ-yNqQ8QTQSMvVg&s"], bestSeason: "October - March", hotel: 3500, food: 1400, travel: 5500, map: "https://www.google.com/maps?q=Kanyakumari", famousFor: "Sunrise & Sunset, Vivekananda Rock" },
+            { name: "Badrinath", images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTL5IyrP38s-DymMcpwuORTMuzjRVTS04pi7w&s "], bestSeason: "May - October", hotel: 3500, food: 1200, travel: 6000, map: "https://www.google.com/maps?q=Badrinath", famousFor: "Badrinath Temple, Char Dham Yatra" },
+            { name: "Kedarnath", images: [" https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStVTra7rGgBrMbmQ_mU0vpFLOZhc-8NTwWMw&s "], bestSeason: "May - October", hotel: 4000, food: 1300, travel: 6500, map: "https://www.google.com/maps?q=Kedarnath", famousFor: "Kedarnath Temple, Pilgrimage, Himalayan Views" },
+            { name: "Vaishno Devi", images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTHYsN2tCdoJ093kxP026VULdD9vnlhqnBaw&s"],  bestSeason: "March - October", hotel: 3000, food: 1000, travel: 5000, map: "https://www.google.com/maps?q=Vaishno+Devi", famousFor: "Mata Vaishno Devi Temple, Pilgrimage" },
+            {name: "Jagannath Puri",images: [" https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpQF_dN5SmtOoLc42cwl9Gu_gu9ezwQ9eGAg&s"], bestSeason: "October - March", hotel: 3200, food: 1100,travel: 5500, map: "https://www.google.com/maps?q=Jagannath+Puri", famousFor: "Jagannath Temple, Rath Yatra, Beaches"},
+
+    
+        ];
+
+        
+
+        function displayPlaces(placesToDisplay) {
+            const container = document.getElementById('placesContainer');
+            container.innerHTML = '';
+            placesToDisplay.forEach((place, index) => {
+                const placeCard = document.createElement('div');
+                placeCard.classList.add('place-card');
+                placeCard.innerHTML = `
+                    <img src="${place.images[0]}" alt="${place.name}">
+                    <h3>${place.name}</h3>
+                    <p>Best Season: ${place.bestSeason}</p>
+                    <p><strong>Hotel: ₹${place.hotel}</strong>, Food: ₹${place.food}, Travel: ₹${place.travel}</p>
+                    <p><strong>Famous Food:</strong> ${place.foodSpecial}</p>
+                    <p><strong>Recommended Hotels:</strong> ${place.hotels}</p>
+
+                     <label for="days-${index}">Enter number of days:</label>
+                <input type="number" id="days-${index}" min="1" value="1" class="cost-input">
+                <button class="calculate-btn" onclick="calculateCost(${index}, ${place.hotel}, ${place.food}, ${place.travel})">Calculate Cost</button>
+                <div id="totalCost-${index}"></div>
+
+                    <div class="buttons-container">
+                         <button class="direction-btn" onclick="getDirections('${place.map}')">Directions</button>
+                        <button class="view-map-btn" onclick="viewMap('${place.map}')">View Map</button>
+                        <button class="book-hotel-btn" onclick="bookHotel('${place.name}')">Book Hotel</button>
+                    </div>
+                                       
+                
+
+                    <div class="review-section">
+                        <input type="text" id="review-${index}" placeholder="Write a review...">
+                        <button onclick="submitReview(${index})">Submit</button>
+                        <div id="reviews-${index}"></div>
+                    </div>
+                      
+                `;
+                container.appendChild(placeCard);
+            });
+        }
+        
+        
+
+        function viewMap(mapUrl) {
+            window.open(mapUrl, '_blank');
+        }
+
+        function submitReview(index) {
+            const reviewInput = document.getElementById(`review-${index}`);
+            const reviewText = reviewInput.value;
+            if (reviewText) {
+                const reviewContainer = document.getElementById(`reviews-${index}`);
+                const newReview = document.createElement('p');
+                newReview.textContent = `⭐ ${reviewText}`;
+                reviewContainer.appendChild(newReview);
+                reviewInput.value = '';
+            }
+        }
+
+        
+
+        function bookHotel(placeName) {
+            const hotelSearchUrl = `https://www.google.com/search?q=${placeName}+hotels`;
+            window.open(hotelSearchUrl, '_blank');
+        }
+
+        function calculateCost(index, hotel, food, travel) {
+        const days = document.getElementById(`days-${index}`).value;
+        const totalCost = (hotel + food) * days + travel;
+        document.getElementById(`totalCost-${index}`).innerText = `Total Cost: ₹${totalCost}`;
+    }
+
+
+        function searchPlaces() {
+            const query = document.getElementById('searchBox').value.toLowerCase();
+            const filteredPlaces = places.filter(place => place.name.toLowerCase().includes(query));
+            displayPlaces(filteredPlaces);
+        }
+        function getDirections(destination) {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const userLat = position.coords.latitude;
+                    const userLng = position.coords.longitude;
+                    const directionsUrl = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${destination}&travelmode=driving`;
+                    console.log("Opening directions:", directionsUrl);
+                    window.open(directionsUrl, '_blank');
+                }, error => {
+                    alert("Location access denied. Enable location services and try again.");
+                });
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+        }
+
+        displayPlaces(places);
+    </script>
+</body>
+</html>

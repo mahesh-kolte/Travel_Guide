@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Travel Guide</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f0f8ff; margin: 0; padding: 0; }
+        header { background-color: #ff5733; color: white; padding: 15px; font-size: 24px; }
+        #searchBox { padding: 10px; width: 60%; margin-top: 10px; font-size: 16px; }
+        #placesContainer { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+        .place-card { border: 1px solid #ddd; padding: 15px; margin: 10px; width: 300px; background: white; box-shadow: 0px 4px 6px rgba(0,0,0,0.1); text-align: left; border-radius: 10px; }
+        .place-card img { width: 100%; height: 120px; border-radius: 8px; }
+        .buttons-container { display: flex; justify-content: space-between; margin-top: 10px; }
+        .buttons-container button { flex: 1; margin: 5px; padding: 8px; border: none; border-radius: 5px; cursor: pointer; }
+        .book-hotel-btn { background: #28a745; color: white; }
+        .view-map-btn { background: #007bff; color: white; }
+        .hotel-list { margin-top: 10px; text-align: left; }
+        .hotel-list a { display: block; color: #007bff; text-decoration: none; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <header>
+        India Travel Guide
+        <br>
+        <input type="text" id="searchBox" placeholder="Search for a place..." onkeyup="searchPlaces()">
+    </header>
+
+    <div id="placesContainer"></div>
+
+    <script>
+        const places = [
+            { 
+                name: "Manali", 
+                images: ["https://i.redd.it/lbbeb4dhtqx01.jpg"], 
+                bestSeason: "March - June", 
+                hotel: 3000, 
+                food: 1200, 
+                travel: 5000, 
+                map: "https://www.google.com/maps?q=Manali", 
+                foodSpecial: "Local Himachali Cuisine", 
+                travelTime: { train: "10 hrs", bus: "12 hrs", car: "8 hrs", airplane: "2 hrs" },
+                travelCost: { train: 1000, bus: 800, car: 5000, airplane: 7000 },
+                hotels: [
+                    { name: "The Himalayan", url: "https://www.booking.com/hotel/in/the-himalayan.html" },
+                    { name: "Manu Allaya Resort", url: "https://www.makemytrip.com/hotels/manu_allaya_resort.html" },
+                    { name: "Span Resort & Spa", url: "https://www.agoda.com/span-resort-spa.html" }
+                ]
+            },
+            { 
+                name: "Goa", 
+                images: ["https://cdn.kimkim.com/files/a/images/7e6190c2f4ca72332f0ed33c8a706a0f7210d1d6/original-2fb99b9dec97e64b6516ed36fae562f7.jpg"], 
+                bestSeason: "October - March", 
+                hotel: 2500, 
+                food: 1000, 
+                travel: 4000, 
+                map: "https://www.google.com/maps?q=Goa", 
+                foodSpecial: "Seafood & Bebinca", 
+                travelTime: { train: "8 hrs", bus: "10 hrs", car: "7 hrs", airplane: "1.5 hrs" },
+                travelCost: { train: 900, bus: 700, car: 4000, airplane: 6000 },
+                hotels: [
+                    { name: "Taj Exotica", url: "https://www.booking.com/hotel/in/taj-exotica.html" },
+                    { name: "The Leela Goa", url: "https://www.makemytrip.com/hotels/the_leela_goa.html" }
+                ]
+            },
+            { 
+                name: "Jaipur", 
+                images: ["https://www.agoda.com/wp-content/uploads/2024/05/Nahargarh-Fort-jaipur-india-1244x700.jpg"], 
+                bestSeason: "November - February", 
+                hotel: 2800, 
+                food: 1100, 
+                travel: 4500, 
+                map: "https://www.google.com/maps?q=Jaipur", 
+                foodSpecial: "Dal Baati Churma", 
+                travelTime: { train: "6 hrs", bus: "8 hrs", car: "6 hrs", airplane: "1 hr" },
+                travelCost: { train: 800, bus: 600, car: 3500, airplane: 5000 },
+                hotels: [
+                    { name: "Rambagh Palace", url: "https://www.booking.com/hotel/in/rambagh-palace.html" },
+                    { name: "Samode Haveli", url: "https://www.makemytrip.com/hotels/samode_haveli.html" }
+                ]
+            },
+            { 
+                name: "Kerala", 
+                images: ["https://traveldudes.com/wp-content/uploads/2020/09/Kerala_Main.jpg"], 
+                bestSeason: "September - March", 
+                hotel: 3500, 
+                food: 1500, 
+                travel: 6000, 
+                map: "https://www.google.com/maps?q=Kerala", 
+                foodSpecial: "Sadya, Appam with Stew", 
+                travelTime: { train: "12 hrs", bus: "14 hrs", car: "10 hrs", airplane: "3 hrs" },
+                travelCost: { train: 1200, bus: 1000, car: 6000, airplane: 8000 },
+                hotels: [
+                    { name: "Taj Malabar Resort", url: "https://www.booking.com/hotel/in/taj-malabar.html" }
+                ]
+            },
+            { 
+                name: "Ladakh", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQoruK1voJcWC36nxsF4u7_7oqS97Ujy5Fuuw&s"], 
+                bestSeason: "May - September", 
+                hotel: 4000, 
+                food: 1800, 
+                travel: 7000, 
+                map: "https://www.google.com/maps?q=Ladakh", 
+                foodSpecial: "Momos, Thukpa", 
+                travelTime: { train: "15 hrs", bus: "18 hrs", car: "12 hrs", airplane: "2.5 hrs" },
+                travelCost: { train: 1500, bus: 1200, car: 7000, airplane: 9000 },
+                hotels: [
+                    { name: "The Grand Dragon", url: "https://www.booking.com/hotel/in/the-grand-dragon-ladakh.html" }
+                ]
+            },
+            { 
+                name: "Rishikesh", 
+                images: [" https://tse1.mm.bing.net/th?id=OIP.8iV9okQnAaujk0nrESjMKgHaE8&pid=Api"], 
+                bestSeason: "September - April", 
+                hotel: 2000, 
+                food: 1000, 
+                travel: 3000, 
+                map: "https://www.google.com/maps?q=Rishikesh", 
+                foodSpecial: "Chhole Bhature, Ayurvedic Food", 
+                travelTime: { train: "5 hrs", bus: "6 hrs", car: "4 hrs", airplane: "1 hr" },
+                travelCost: { train: 500, bus: 400, car: 3000, airplane: 5000 },
+                hotels: [
+                    { name: "Aloha on the Ganges", url: "https://www.booking.com/hotel/in/aloha-on-the-ganges.html" }
+                ]
+            },
+            { 
+                name: "Shimla", 
+                images: ["https://img.veenaworld.com/wp-content/uploads/2020/12/Best-Tourist-Places-to-Visit-in-Shimla-scaled.jpg"], 
+                bestSeason: "March - June", 
+                hotel: 3200, 
+                food: 1300, 
+                travel: 5500, 
+                map: "https://www.google.com/maps?q=Shimla", 
+                foodSpecial: "Madra, Chana Madra", 
+                travelTime: { train: "10 hrs", bus: "12 hrs", car: "8 hrs", airplane: "2 hrs" },
+                travelCost: { train: 1100, bus: 900, car: 5500, airplane: 7500 },
+                hotels: [
+                    { name: "Wildflower Hall", url: "https://www.booking.com/hotel/in/wildflower-hall.html" }
+                ]
+            },
+            { 
+                name: "Agra", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzAvskouPCjc1yqi7RZXo1epRubv293w48eg&s"], 
+                bestSeason: "October - March", 
+                hotel: 2800, 
+                food: 1200, 
+                travel: 4000, 
+                map: "https://www.google.com/maps?q=Agra", 
+                foodSpecial: "Petha, Mughlai Cuisine", 
+                travelTime: { train: "4 hrs", bus: "5 hrs", car: "4 hrs", airplane: "1 hr" },
+                travelCost: { train: 700, bus: 600, car: 4000, airplane: 5000 },
+                hotels: [
+                    { name: "ITC Mughal", url: "https://www.booking.com/hotel/in/itc-mughal.html" }
+                ]
+            },
+            { 
+                name: "Malvan", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTtCdAHVI4EgBpq2feIC3Lm9EgmAdyn2xgKQ&s "], 
+                bestSeason: "November - March", 
+                hotel: 2000, 
+                food: 1000, 
+                travel: 4000, 
+                map: "https://www.google.com/maps?q=Malvan", 
+                foodSpecial: "Malvani Seafood", 
+                travelTime: { train: "8 hrs", bus: "10 hrs", car: "7 hrs", airplane: "2 hrs" },
+                travelCost: { train: 900, bus: 700, car: 4000, airplane: 6000 },
+                hotels: [
+                    { name: "Blue Sea Resort", url: "https://www.booking.com/hotel/in/blue-sea-resort.html" }
+                ]
+            },
+            { 
+                name: "Raigad", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZupUZA9kOh5qJ2aTY8HfDf0bsVzU-xUCRmQ&s "], 
+                bestSeason: "September - February", 
+                hotel: 2200, 
+                food: 1100, 
+                travel: 4500, 
+                map: "https://www.google.com/maps?q=Raigad", 
+                foodSpecial: "Maharashtrian Thali", 
+                travelTime: { train: "6 hrs", bus: "8 hrs", car: "5 hrs", airplane: "1.5 hrs" },
+                travelCost: { train: 800, bus: 600, car: 3500, airplane: 5000 },
+                hotels: [
+                    { name: "Raigad Heritage", url: "https://www.booking.com/hotel/in/raigad-heritage.html" }
+                ]
+            },
+            { 
+                name: "Janjira", 
+                images: [" https://alibagtourism.com/wp-content/uploads/2023/02/Murud-Janjira-fort-1.jpg"], 
+                bestSeason: "October - April", 
+                hotel: 2100, 
+                food: 1000, 
+                travel: 4200, 
+                map: "https://www.google.com/maps?q=Janjira", 
+                foodSpecial: "Konkani Cuisine", 
+                travelTime: { train: "7 hrs", bus: "9 hrs", car: "6 hrs", airplane: "1.5 hrs" },
+                travelCost: { train: 850, bus: 650, car: 3800, airplane: 5500 },
+                hotels: [
+                    { name: "Janjira Beach Resort", url: "https://www.booking.com/hotel/in/janjira-beach-resort.html" }
+                ]
+            },   { 
+                name: "Harishchandragad", 
+                images: [" https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrJjmL_UZfSw0Y6c6-S6TiAV61i_zc6ny58Q&s"], 
+                bestSeason: "October - February", 
+                hotel: 1800, 
+                food: 900, 
+                travel: 3500, 
+                map: "https://www.google.com/maps?q=Harishchandragad", 
+                foodSpecial: "Jhunka Bhakar", 
+                travelTime: { train: "5 hrs", bus: "7 hrs", car: "4 hrs" },
+                travelCost: { train: 750, bus: 600, car: 3200 },
+                hotels: []
+            },
+            { 
+                name: "Pandharpur", 
+                images: [" https://swarajya.gumlet.io/swarajya/2021-08/ebbccb3b-bff0-4f5d-ad93-3a6127592e21/Screenshot_2021_07_24_at_7_59_37_PM.png?w=1200&h=675&auto=format%2Ccompress&fit=max&enlarge=true"], 
+                bestSeason: "July - March", 
+                hotel: 2000, 
+                food: 1000, 
+                travel: 3800, 
+                map: "https://www.google.com/maps?q=Pandharpur", 
+                foodSpecial: "Maharashtrian Thali", 
+                travelTime: { train: "6 hrs", bus: "8 hrs", car: "5 hrs" },
+                travelCost: { train: 800, bus: 650, car: 3500 },
+                hotels: []
+            },
+            { 
+                name: "Balaji Mandir", 
+                images: [" https://static.langimg.com/photo/90983418/90983418.jpg?imgsize=120124"], 
+                bestSeason: "All Year", 
+                hotel: 2000, 
+                food: 1000, 
+                travel: 4000, 
+                map: "https://www.google.com/maps?q=Balaji+Mandir", 
+                foodSpecial: "Prasadam", 
+                travelTime: { train: "5 hrs", bus: "7 hrs", car: "4 hrs" },
+                travelCost: { train: 750, bus: 600, car: 3200 },
+                hotels: [
+                    { name: "Balaji Residency", url: "https://www.booking.com/hotel/in/balaji-residency.html" },
+                    { name: "Tirupati Balaji Lodge", url: "https://www.makemytrip.com/hotels/tirupati_balaji_lodge.html" }
+                ]
+            },
+            { 
+                name: "Kashmir", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3L_vfZYG-s0LJ6NYxD2J4eRrg8E_kdura4Q&s"], 
+                bestSeason: "March - October", 
+                hotel: 5000, 
+                food: 1500, 
+                travel: 8000, 
+                map: "https://www.google.com/maps?q=Kashmir", 
+                foodSpecial: "Rogan Josh", 
+                travelTime: { train: "20 hrs", bus: "24 hrs", car: "18 hrs", airplane: "2 hrs" },
+                travelCost: { train: 2000, bus: 1800, car: 15000, airplane: 10000 },
+                hotels: [
+                    { name: "The Lalit Grand Palace", url: "https://www.booking.com/hotel/in/the-lalit-grand-palace.html" },
+                    { name: "Vivanta Dal View", url: "https://www.makemytrip.com/hotels/vivanta_dal_view.html" }
+                ]
+            },
+            { 
+                name: "Mahabaleshwar", 
+                images: [" https://s7ap1.scene7.com/is/image/incredibleindia/pratapgarh-fort-mahabaleshwar-maharashtra-1-attr-nearby?qlt=82&ts=1726668880856 "], 
+                bestSeason: "October - May", 
+                hotel: 2500, 
+                food: 1200, 
+                travel: 5000, 
+                map: "https://www.google.com/maps?q=Mahabaleshwar", 
+                foodSpecial: "Strawberries & Cream", 
+                travelTime: { train: "6 hrs", bus: "8 hrs", car: "5 hrs" },
+                travelCost: { train: 800, bus: 700, car: 4000 },
+                hotels: [
+                    { name: "Evershine Resort", url: "https://www.booking.com/hotel/in/evershine-resort.html" },
+                    { name: "Le Meridien Mahabaleshwar", url: "https://www.makemytrip.com/hotels/le_meridien_mahabaleshwar.html" }
+                ]
+            },
+            { 
+                name: "Ooty", 
+                images: ["https://images.hindustantimes.com/img/2023/01/11/1600x900/mugi-jo-6qUltw7SjzM-unsplash_1669276738103_1673425680248_1673425680248.jpg "], 
+                bestSeason: "October - June", 
+                hotel: 3000, 
+                food: 1200, 
+                travel: 5000, 
+                map: "https://www.google.com/maps?q=Ooty", 
+                foodSpecial: "Homemade Chocolates", 
+                travelTime: { train: "8 hrs", bus: "10 hrs", car: "7 hrs", airplane: "1.5 hrs" },
+                travelCost: { train: 900, bus: 700, car: 4000, airplane: 6000 },
+                hotels: [
+                    { name: "Savoy - IHCL", url: "https://www.booking.com/hotel/in/savoy-ihcl.html" },
+                    { name: "Sinclairs Retreat Ooty", url: "https://www.makemytrip.com/hotels/sinclairs_retreat_ooty.html" }
+                ]
+            },
+            { 
+                name: "Chikmagalur", 
+                images: ["https://nammatrip.in/wp-content/uploads/2024/04/chikmaglur.jpg "], 
+                bestSeason: "September - March", 
+                hotel: 2800, 
+                food: 1100, 
+                travel: 4500, 
+                map: "https://www.google.com/maps?q=Chikmagalur", 
+                foodSpecial: "Coorgi Pandi Curry", 
+                travelTime: { train: "6 hrs", bus: "8 hrs", car: "6 hrs", airplane: "1 hr" },
+                travelCost: { train: 800, bus: 600, car: 3500, airplane: 5000 },
+                hotels: [
+                    { name: "The Serai Chikmagalur", url: "https://www.booking.com/hotel/in/the-serai-chikmagalur.html" },
+                    { name: "Trivik Hotels & Resorts", url: "https://www.makemytrip.com/hotels/trivik_hotels_resorts.html" }
+                ]
+            },
+            { 
+                name: "Gangtok", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTg1mBTpcTolndnp9xq-oU2rhODjn1uNtxzNg&s "], 
+                bestSeason: "March - June, September - December", 
+                hotel: 3200, 
+                food: 1300, 
+                travel: 5500, 
+                map: "https://www.google.com/maps?q=Gangtok", 
+                foodSpecial: "Momos & Thukpa", 
+                travelTime: { train: "10 hrs", bus: "12 hrs", car: "8 hrs", airplane: "2 hrs" },
+                travelCost: { train: 1000, bus: 800, car: 5000, airplane: 7000 },
+                hotels: [
+                    { name: "Mayfair Spa Resort & Casino", url: "https://www.booking.com/hotel/in/mayfair-spa-resort-casino.html" },
+                    { name: "The Elgin Nor-Khill", url: "https://www.makemytrip.com/hotels/the_elgin_nor_khill.html" }
+                ]
+            },
+            { 
+                name: "Shillong", 
+                images: ["https://www.abhibus.com/blog/wp-content/uploads/2023/08/Shillong0A-696x464.jpg"], 
+                bestSeason: "March - June", 
+                hotel: 2700, 
+                food: 1200, 
+                travel: 4800, 
+                map: "https://www.google.com/maps?q=Shillong", 
+                foodSpecial: "Jadoh & Tungrymbai", 
+                travelTime: { train: "9 hrs", bus: "11 hrs", car: "7 hrs", airplane: "1.5 hrs" },
+                travelCost: { train: 950, bus: 750, car: 4200, airplane: 6500 },
+                hotels: [
+                    { name: "Ri Kynjai Resort", url: "https://www.booking.com/hotel/in/ri-kynjai-resort.html" },
+                    { name: "Pinewood Hotel", url: "https://www.makemytrip.com/hotels/pinewood_hotel.html" }
+                ]
+            },
+            { 
+                name: "Gulmarg", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSl-gafb58QF2IpWD87VW77U4QrbACvlOJmMQ&s"], 
+                bestSeason: "December - February", 
+                hotel: 3500, 
+                food: 1300, 
+                travel: 6000, 
+                map: "https://www.google.com/maps?q=Gulmarg", 
+                foodSpecial: "Kashmiri Rogan Josh", 
+                travelTime: { train: "12 hrs", bus: "14 hrs", car: "10 hrs", airplane: "3 hrs" },
+                travelCost: { train: 1200, bus: 1000, car: 6000, airplane: 8000 },
+                hotels: [
+                    { name: "The Khyber Himalayan Resort", url: "https://www.booking.com/hotel/in/khyber-himalayan-resort.html" },
+                    { name: "Hotel Heevan Retreat", url: "https://www.makemytrip.com/hotels/hotel_heevan_retreat.html" }
+                ]
+            },
+            { 
+                name: "Tarkarli", 
+                images: ["https://malvanexplorer.com/wp-content/uploads/2022/11/b1.jpg"], 
+                bestSeason: "October - March", 
+                hotel: 2500, 
+                food: 1000, 
+                travel: 4000, 
+                map: "https://www.google.com/maps?q=Tarkarli", 
+                foodSpecial: "Malvani Seafood", 
+                travelTime: { train: "8 hrs", bus: "10 hrs", car: "7 hrs", airplane: "2 hrs" },
+                travelCost: { train: 900, bus: 700, car: 4000, airplane: 6000 },
+                hotels: [
+                    { name: "MTDC Tarkarli Beach Resort", url: "https://www.booking.com/hotel/in/mtdc-tarkarli-beach-resort.html" },
+                    { name: "Tarkarli Niwas Nyahari", url: "https://www.makemytrip.com/hotels/tarkarli_niwas_nyahari.html" }
+                ]
+            },
+            { 
+                name: "Bandhavgarh National Park", 
+                images: ["https://3.imimg.com/data3/YB/QT/MY-11265563/bandhavgarh-national-park.jpg"], 
+                bestSeason: "October - June", 
+                hotel: 3200, 
+                food: 1200, 
+                travel: 5500, 
+                map: "https://www.google.com/maps?q=Bandhavgarh+National+Park", 
+                foodSpecial: "Madhya Pradesh Tribal Cuisine", 
+                travelTime: { train: "10 hrs", bus: "12 hrs", car: "8 hrs", airplane: "3 hrs" },
+                travelCost: { train: 1100, bus: 900, car: 5000, airplane: 7000 },
+                hotels: [
+                    { name: "Tiger's Den Resort", url: "https://www.booking.com/hotel/in/tigers-den-resort.html" },
+                    { name: "Nature Heritage Resort", url: "https://www.makemytrip.com/hotels/nature_heritage_resort.html" }
+                ]
+            },
+            { 
+                name: "Dudhsagar Waterfall", 
+                images: [" https://escape2explore.s3.ap-south-1.amazonaws.com/UpdatedMedia/dfd94b26-04d0-4ccd-b5df-05d5c5ef5f4a.webp "], 
+                bestSeason: "July - September", 
+                hotel: 2800, 
+                food: 1100, 
+                travel: 4500, 
+                map: "https://www.google.com/maps?q=Dudhsagar+Waterfall", 
+                foodSpecial: "Goan Cuisine", 
+                travelTime: { train: "7 hrs", bus: "9 hrs", car: "6 hrs", airplane: "2 hrs" },
+                travelCost: { train: 950, bus: 750, car: 4500, airplane: 6500 },
+                hotels: [
+                    { name: "Dudhsagar Spa Resort", url: "https://www.booking.com/hotel/in/dudhsagar-spa-resort.html" },
+                    { name: "Jungle Book Resort", url: "https://www.makemytrip.com/hotels/jungle_book_resort.html" }
+                ]
+            },
+            { 
+                name: "Chittorgarh", 
+                images: ["https://i.ytimg.com/vi/kWXTjQUBV5o/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAq_f4wbYj5hEYC8wRHmGm140Ndnw "], 
+                bestSeason: "October - March", 
+                hotel: 2700, 
+                food: 1100, 
+                travel: 5000, 
+                map: "https://www.google.com/maps?q=Chittorgarh", 
+                foodSpecial: "Dal Baati Churma", 
+                travelTime: { train: "7 hrs", bus: "9 hrs", car: "6 hrs", airplane: "2 hrs" },
+                travelCost: { train: 950, bus: 750, car: 4500, airplane: 6500 },
+                hotels: [
+                    { name: "Hotel Pratap Palace", url: "https://www.booking.com/hotel/in/pratap-palace.html" },
+                    { name: "Castle Bijaipur", url: "https://www.makemytrip.com/hotels/castle_bijaipur.html" }
+                ]
+            },
+
+            { 
+                name: "Sundarbans", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6oMzknyTZmQk4ADv0472_8LGuBjqJQ6Zpsg&s"], 
+                bestSeason: "September - March", 
+                hotel: 2600, 
+                food: 1000, 
+                travel: 4800, 
+                map: "https://www.google.com/maps?q=Sundarbans", 
+                foodSpecial: "Bengali Cuisine", 
+                travelTime: { train: "8 hrs", bus: "10 hrs", car: "7 hrs", airplane: "2.5 hrs" },
+                travelCost: { train: 900, bus: 700, car: 4200, airplane: 6200 },
+                hotels: [
+                    { name: "Sundarbans Jungle Camp", url: "https://www.booking.com/hotel/in/sundarbans-jungle-camp.html" },
+                    { name: "Tiger Camp", url: "https://www.makemytrip.com/hotels/tiger_camp.html" }
+                ]
+            },
+            { 
+                name: "Lahaul Spiti", 
+                images: ["https://discoverkullumanali.in/wp-content/uploads/2020/12/Trilokinath-Temple-in-Lahaul-valley-of-Himachal-in-winter-1037x530.jpg"], 
+                bestSeason: "May - October", 
+                hotel: 2500, 
+                food: 900, 
+                travel: 5500, 
+                map: "https://www.google.com/maps?q=Lahaul+Spiti", 
+                foodSpecial: "Tibetan Cuisine", 
+                travelTime: { train: "12 hrs", bus: "14 hrs", car: "10 hrs", airplane: "3 hrs" },
+                travelCost: { train: 1200, bus: 900, car: 5000, airplane: 7500 },
+                hotels: [
+                    { name: "Spiti Valley Hotel", url: "https://www.booking.com/hotel/in/spiti-valley.html" },
+                    { name: "Snow View Guest House", url: "https://www.makemytrip.com/hotels/snow_view_guest_house.html" }
+                ]
+            },
+            { 
+                name: "Cherrapunji", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYLbyH-nfNXFJFxVpOzan6PCYrCOJ4bJrmbA&s"], 
+                bestSeason: "October - May", 
+                hotel: 3000, 
+                food: 1200, 
+                travel: 5000, 
+                map: "https://www.google.com/maps?q=Cherrapunji", 
+                foodSpecial: "Khasi Cuisine", 
+                travelTime: { train: "10 hrs", bus: "12 hrs", car: "8 hrs", airplane: "2 hrs" },
+                travelCost: { train: 1000, bus: 800, car: 5000, airplane: 7000 },
+                hotels: [
+                    { name: "Pala Resort", url: "https://www.booking.com/hotel/in/pala-resort.html" },
+                    { name: "Sohra Plaza", url: "https://www.makemytrip.com/hotels/sohra_plaza.html" }
+                ]
+            },
+            { 
+                name: "Ziro Valley", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTHYsN2tCdoJ093kxP026VULdD9vnlhqnBaw&s"], 
+                bestSeason: "March - October", 
+                hotel: 2800, 
+                food: 1000, 
+                travel: 4800, 
+                map: "https://www.google.com/maps?q=Ziro+Valley", 
+                foodSpecial: "Arunachali Cuisine", 
+                travelTime: { train: "8 hrs", bus: "10 hrs", car: "7 hrs", airplane: "2.5 hrs" },
+                travelCost: { train: 900, bus: 700, car: 4200, airplane: 6200 },
+                hotels: [
+                    { name: "Ziro Valley Resort", url: "https://www.booking.com/hotel/in/ziro-valley-resort.html" },
+                    { name: "Blue Pine Retreat", url: "https://www.makemytrip.com/hotels/blue_pine_retreat.html" }
+                ]
+            },
+ 
+            
+            { 
+                name: "Vaishno Devi", 
+                images: [" https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTHYsN2tCdoJ093kxP026VULdD9vnlhqnBaw&s"], 
+                bestSeason: "March - October", 
+                hotel: 2500, 
+                food: 1000, 
+                travel: 5000, 
+                map: "https://www.google.com/maps?q=Vaishno+Devi", 
+                foodSpecial: "North Indian Cuisine", 
+                travelTime: { train: "10 hrs", bus: "12 hrs", car: "8 hrs", airplane: "2 hrs" },
+                travelCost: { train: 1200, bus: 1000, car: 6000, airplane: 8000 },
+                hotels: [
+                    { name: "Maa Trikuta Bhawan", url: "https://www.booking.com/hotel/in/maa-trikuta-bhawan.html" },
+                    { name: "Hotel Subash International", url: "https://www.makemytrip.com/hotels/hotel_subash_international.html" }
+                ]
+            },
+            { 
+                name: "Jagannath Puri", 
+                images: [" https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpQF_dN5SmtOoLc42cwl9Gu_gu9ezwQ9eGAg&s"], 
+                bestSeason: "October - March", 
+                hotel: 2700, 
+                food: 1100, 
+                travel: 4800, 
+                map: "https://www.google.com/maps?q=Jagannath+Puri", 
+                foodSpecial: "Mahaprasad & Odia Cuisine", 
+                travelTime: { train: "8 hrs", bus: "10 hrs", car: "7 hrs", airplane: "1.5 hrs" },
+                travelCost: { train: 1100, bus: 900, car: 5500, airplane: 7500 },
+                hotels: [
+                    { name: "Mayfair Heritage", url: "https://www.booking.com/hotel/in/mayfair-heritage.html" },
+                    { name: "Sterling Puri", url: "https://www.makemytrip.com/hotels/sterling_puri.html" }
+                ]
+            },
+            { 
+                name: "Kanyakumari", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ--n1gBaZ4O-C4tWxu0sMQ-yNqQ8QTQSMvVg&s"], 
+                bestSeason: "October - March", 
+                hotel: 2500, 
+                food: 900, 
+                travel: 4500, 
+                map: "https://www.google.com/maps?q=Kanyakumari", 
+                foodSpecial: "South Indian Cuisine", 
+                travelTime: { train: "9 hrs", bus: "11 hrs", car: "8 hrs", airplane: "2 hrs" },
+                travelCost: { train: 1300, bus: 1100, car: 5800, airplane: 8200 },
+                hotels: [
+                    { name: "The Seashore Hotel", url: "https://www.booking.com/hotel/in/seashore.html" },
+                    { name: "Tri Sea Hotel", url: "https://www.makemytrip.com/hotels/tri_sea_hotel.html" }
+                ]
+            },
+            { 
+                name: "Kedarnath", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStVTra7rGgBrMbmQ_mU0vpFLOZhc-8NTwWMw&s "], 
+                bestSeason: "May - October", 
+                hotel: 2800, 
+                food: 1200, 
+                travel: 5500, 
+                map: "https://www.google.com/maps?q=Kedarnath", 
+                foodSpecial: "Simple North Indian Cuisine", 
+                travelTime: { train: "12 hrs", bus: "14 hrs", car: "10 hrs", airplane: "3 hrs" },
+                travelCost: { train: 1400, bus: 1200, car: 7000, airplane: 9000 },
+                hotels: [
+                    { name: "GMVN Tourist Rest House", url: "https://www.booking.com/hotel/in/gmvn-kedarnath.html" },
+                    { name: "Punjab Sindh Awas", url: "https://www.makemytrip.com/hotels/punjab_sindh_awas.html" }
+                ]
+            },
+            { 
+                name: "Badrinath", 
+                images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTL5IyrP38s-DymMcpwuORTMuzjRVTS04pi7w&s "], 
+                bestSeason: "May - October", 
+                hotel: 2600, 
+                food: 1000, 
+                travel: 5200, 
+                map: "https://www.google.com/maps?q=Badrinath", 
+                foodSpecial: "North Indian & Pahadi Cuisine", 
+                travelTime: { train: "11 hrs", bus: "13 hrs", car: "9 hrs", airplane: "2.5 hrs" },
+                travelCost: { train: 1300, bus: 1100, car: 6500, airplane: 8500 },
+                hotels: [
+                    { name: "Sarovar Portico Badrinath", url: "https://www.booking.com/hotel/in/sarovar-portico-badrinath.html" },
+                    { name: "Narayan Palace", url: "https://www.makemytrip.com/hotels/narayan_palace.html" }
+                ]
+            },
+            { 
+                name: "Kokan", 
+                images: ["https://ik.imagekit.io/5tgxhsqev/saffronstays-media/image/upload/collections/c2cufnugdvhtv7fm9ljk?tr=w-800,h-460,q-62,f-webp"], 
+                bestSeason: "October - March", 
+                hotel: 2000, 
+                food: 800, 
+                travel: 4000, 
+                map: "https://www.google.com/maps?q=Kokan", 
+                foodSpecial: "Seafood & Kokani Cuisine", 
+                travelTime: { train: "8 hrs", bus: "10 hrs", car: "7 hrs", airplane: "1.5 hrs" },
+                travelCost: { train: 1000, bus: 900, car: 5000, airplane: 7000 },
+                hotels: [
+                    { name: "Kokan Beach Resort", url: "https://www.booking.com/hotel/in/kokan-beach-resort.html" },
+                    { name: "Sea Sand Resort", url: "https://www.booking.com/hotel/in/sea-sand-resort.html" },
+                    { name: "Blue Lagoon Resort", url: "https://www.booking.com/hotel/in/blue-lagoon-resort.html" }
+                ]
+            },
+            { 
+                name: "Jaisalmer", 
+                images: ["https://www.themaharajaexpress.org/blog/wp-content/uploads/2018/05/Raj-Mahal-Palace-Jaisalmer.jpg"], 
+                bestSeason: "November - February", 
+                hotel: 2500, 
+                food: 1000, 
+                travel: 4500, 
+                map: "https://www.google.com/maps?q=Jaisalmer", 
+                foodSpecial: "Rajasthani Cuisine", 
+                travelTime: { train: "9 hrs", bus: "11 hrs", car: "8 hrs", airplane: "2 hrs" },
+                travelCost: { train: 1100, bus: 950, car: 5200, airplane: 7500 },
+                hotels: [
+                    { name: "Suryagarh", url: "https://www.booking.com/hotel/in/suryagarh.html" },
+                    { name: "Jaisalmer Marriott Resort", url: "https://www.booking.com/hotel/in/jaisalmer-marriott.html" },
+                    { name: "Hotel Rang Mahal", url: "https://www.booking.com/hotel/in/rang-mahal.html" }
+                ]
+            },
+            { 
+                name: "Hampi", 
+                images: ["https://www.worldatlas.com/r/w1200/upload/ff/49/57/shutterstock-1509720656.jpg"], 
+                bestSeason: "October - March", 
+                hotel: 2200, 
+                food: 900, 
+                travel: 4200, 
+                map: "https://www.google.com/maps?q=Hampi", 
+                foodSpecial: "South Indian Cuisine", 
+                travelTime: { train: "10 hrs", bus: "12 hrs", car: "9 hrs", airplane: "2.5 hrs" },
+                travelCost: { train: 1050, bus: 950, car: 5300, airplane: 7600 },
+                hotels: [
+                    { name: "Evolve Back Hampi", url: "https://www.booking.com/hotel/in/evolve-back-hampi.html" },
+                    { name: "Heritage Resort Hampi", url: "https://www.booking.com/hotel/in/heritage-resort-hampi.html" },
+                    { name: "Clarks Inn Hampi", url: "https://www.booking.com/hotel/in/clarks-inn-hampi.html" }
+                ]
+            },
+            { 
+                name: "Ooty", 
+                images: ["https://images.hindustantimes.com/img/2023/01/11/1600x900/mugi-jo-6qUltw7SjzM-unsplash_1669276738103_1673425680248_1673425680248.jpg"], 
+                bestSeason: "March - June", 
+                hotel: 2300, 
+                food: 950, 
+                travel: 4500, 
+                map: "https://www.google.com/maps?q=Ooty", 
+                foodSpecial: "South Indian Cuisine", 
+                travelTime: { train: "9 hrs", bus: "11 hrs", car: "8 hrs", airplane: "2 hrs" },
+                travelCost: { train: 1200, bus: 1000, car: 5500, airplane: 7500 },
+                hotels: [
+                    { name: "Savoy Ooty", url: "https://www.booking.com/hotel/in/savoy-ooty.html" },
+                    { name: "Club Mahindra Derby Green", url: "https://www.booking.com/hotel/in/club-mahindra-derby-green.html" },
+                    { name: "Fortune Resort Sullivan Court", url: "https://www.booking.com/hotel/in/fortune-resort-sullivan-court.html" }
+                ]
+            },
+            { 
+                name: "Kolkata", 
+                images: ["https://deih43ym53wif.cloudfront.net/victoria-memorial-calcutta-india-shutterstock_538664986_43625d41cc.jpeg"], 
+                bestSeason: "October - March", 
+                hotel: 2100, 
+                food: 900, 
+                travel: 4300, 
+                map: "https://www.google.com/maps?q=Kolkata", 
+                foodSpecial: "Bengali Cuisine", 
+                travelTime: { train: "12 hrs", bus: "14 hrs", car: "10 hrs", airplane: "2.5 hrs" },
+                travelCost: { train: 1300, bus: 1100, car: 6000, airplane: 8000 },
+                hotels: [
+                    { name: "The Oberoi Grand", url: "https://www.booking.com/hotel/in/the-oberoi-grand.html" },
+                    { name: "ITC Royal Bengal", url: "https://www.booking.com/hotel/in/itc-royal-bengal.html" },
+                    { name: "Taj Bengal", url: "https://www.booking.com/hotel/in/taj-bengal.html" }
+                ]
+            },
+            {
+                name: "Udaipur",
+                images: ["https://www.worldatlas.com/upload/f8/a7/d8/shutterstock-744837868.jpg "],
+                bestSeason: "September - March",
+                hotel: 2500,
+                food: 1000,
+                travel: 5000,
+                map: "https://www.google.com/maps?q=Udaipur",
+                foodSpecial: "Rajasthani Cuisine",
+                travelTime: { train: "8 hrs", bus: "10 hrs", car: "7 hrs", airplane: "1.5 hrs" },
+                travelCost: { train: 1000, bus: 900, car: 5500, airplane: 7500 },
+                hotels: [
+                    { name: "Taj Lake Palace", url: "https://www.booking.com/hotel/in/taj-lake-palace.html" },
+                    { name: "The Oberoi Udaivilas", url: "https://www.booking.com/hotel/in/the-oberoi-udaivilas.html" },
+                    { name: "Fateh Garh", url: "https://www.booking.com/hotel/in/fateh-garh.html" }
+                ]
+            },
+            {
+                name: "Varanasi",
+                images: ["https://imgmedia.lbb.in/media/2023/06/649a9d912bfcb55aa19d8fc8_1687854481511.jpg"],
+                bestSeason: "October - March",
+                hotel: 2200,
+                food: 950,
+                travel: 4800,
+                map: "https://www.google.com/maps?q=Varanasi",
+                foodSpecial: "Banarasi Paan & Kachori",
+                travelTime: { train: "10 hrs", bus: "12 hrs", car: "9 hrs", airplane: "2 hrs" },
+                travelCost: { train: 1100, bus: 900, car: 5000, airplane: 7000 },
+                hotels: [
+                    { name: "Brijrama Palace", url: "https://www.booking.com/hotel/in/brijrama-palace.html" },
+                    { name: "Taj Ganges", url: "https://www.booking.com/hotel/in/taj-ganges.html" },
+                    { name: "Suryauday Haveli", url: "https://www.booking.com/hotel/in/suryauday-haveli.html" }
+                ]
+            },
+            {
+                name: "Ajanta Caves",
+                images: ["https://www.sahapedia.org/sites/default/files/Ajanta_Cave%2001_architecture_A_facade01_0.jpg"],
+                bestSeason: "September - March",
+                hotel: 2000,
+                food: 800,
+                travel: 4000,
+                map: "https://www.google.com/maps?q=Ajanta+Caves",
+                foodSpecial: "Local Maharashtrian Cuisine",
+                travelTime: { train: "8 hrs", bus: "10 hrs", car: "7 hrs", airplane: "1.5 hrs" },
+                travelCost: { train: 900, bus: 700, car: 5000, airplane: 6000 },
+                hotels: [
+                    { name: "MTDC Ajanta", url: "https://www.booking.com/hotel/in/mtdc-ajanta.html" },
+                    { name: "Ajanta T Junction Hotel", url: "https://www.booking.com/hotel/in/ajanta-t-junction.html" },
+                    { name: "Hotel View Point", url: "https://www.booking.com/hotel/in/view-point-ajanta.html" }
+                ]
+            },
+            {
+                name: "Mysore",
+                images: ["https://photographylife.com/wp-content/uploads/2015/07/DP2M0153c.jpg"],
+                bestSeason: "October - March",
+                hotel: 2500,
+                food: 1000,
+                travel: 3500,
+                map: "https://www.google.com/maps?q=Mysore",
+                foodSpecial: "Mysore Pak & South Indian Cuisine",
+                travelTime: { train: "6 hrs", bus: "8 hrs", car: "5 hrs", airplane: "1 hr" },
+                travelCost: { train: 800, bus: 600, car: 4000, airplane: 5000 },
+                hotels: [
+                    { name: "Radisson Blu Mysore", url: "https://www.booking.com/hotel/in/radisson-blu-mysore.html" },
+                    { name: "Lalitha Mahal Palace", url: "https://www.booking.com/hotel/in/lalitha-mahal-palace.html" },
+                    { name: "Hotel Sandesh The Prince", url: "https://www.booking.com/hotel/in/sandesh-the-prince.html" }
+                ]
+            },
+            {
+                name: "Darjeeling",
+                images: ["https://www.holidaymonk.com/wp-content/uploads/2021/07/Darjeeling.jpg"],
+                bestSeason: "March - June",
+                hotel: 2200,
+                food: 900,
+                travel: 4500,
+                map: "https://www.google.com/maps?q=Darjeeling",
+                foodSpecial: "Momos & Darjeeling Tea",
+                travelTime: { train: "10 hrs", bus: "12 hrs", car: "9 hrs", airplane: "2 hrs" },
+                travelCost: { train: 1000, bus: 800, car: 5000, airplane: 7000 },
+                hotels: [
+                    { name: "Mayfair Darjeeling", url: "https://www.booking.com/hotel/in/mayfair-darjeeling.html" },
+                    { name: "Windamere Hotel", url: "https://www.booking.com/hotel/in/windamere-darjeeling.html" },
+                    { name: "The Elgin", url: "https://www.booking.com/hotel/in/the-elgin-darjeeling.html" }
+                ]
+            }
+
+
+        ];
+
+        function displayPlaces(placesToDisplay) {
+            const container = document.getElementById('placesContainer');
+            container.innerHTML = '';
+            placesToDisplay.forEach((place, index) => {
+                const placeCard = document.createElement('div');
+                placeCard.classList.add('place-card');
+                placeCard.innerHTML = `
+                    <img src="${place.images[0]}" alt="${place.name}">
+                    <h3>${place.name}</h3>
+                    <p>Best Season: ${place.bestSeason}</p>
+                    <p><strong>Hotel: ₹${place.hotel}</strong>, Food: ₹${place.food}, Travel: ₹${place.travel}</p>
+                    <p><strong>Famous Food:</strong> ${place.foodSpecial}</p>
+                    <p><strong>Travel Time:</strong> Train - ${place.travelTime.train}, Bus - ${place.travelTime.bus}, Car - ${place.travelTime.car}, Airplane - ${place.travelTime.airplane}</p>
+                    <p><strong>Travel Cost:</strong> Train - ₹${place.travelCost.train}, Bus - ₹${place.travelCost.bus}, Car - ₹${place.travelCost.car}, Airplane - ₹${place.travelCost.airplane}</p>
+                   
+                     <label for="days-${index}">Enter number of days:</label>
+                <input type="number" id="days-${index}" min="1" value="1" class="cost-input">
+                <button class="calculate-btn" onclick="calculateCost(${index}, ${place.hotel}, ${place.food}, ${place.travel})">Calculate Cost</button>
+                <div id="totalCost-${index}"></div>
+
+                   
+                   
+                    <div class="buttons-container">
+                        <button class="direction-btn" onclick="getDirections('${place.name}')">Directions</button>
+                        <button class="view-map-btn" onclick="viewMap('${place.map}')">View Map</button>
+                        <button class="book-hotel-btn" onclick="showHotels(${index})">Book Hotel</button>
+                    </div>
+                    <div id="hotel-list-${index}" class="hotel-list"></div>
+                     <div class="review-section">
+                        <input type="text" id="review-${index}" placeholder="Write a review...">
+                        <button onclick="submitReview(${index})">Submit</button>
+                        <div id="reviews-${index}"></div>
+                    </div>
+                `;
+                container.appendChild(placeCard);
+            });
+        }
+
+        function showHotels(index) {
+            const hotelListDiv = document.getElementById(`hotel-list-${index}`);
+            hotelListDiv.innerHTML = '<strong>Recommended Hotels:</strong>';
+            places[index].hotels.forEach(hotel => {
+                const hotelLink = document.createElement('a');
+                hotelLink.href = hotel.url;
+                hotelLink.target = "_blank";
+                hotelLink.textContent = hotel.name;
+                hotelListDiv.appendChild(hotelLink);
+            });
+        }
+        function getDirections(destination) {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const userLat = position.coords.latitude;
+                    const userLng = position.coords.longitude;
+                    const directionsUrl = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${destination}&travelmode=driving`;
+                    console.log("Opening directions:", directionsUrl);
+                    window.open(directionsUrl, '_blank');
+                }, error => {
+                    alert("Location access denied. Enable location services and try again.");
+                });
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+        }
+        function calculateCost(index, hotel, food, travel) {
+        const days = document.getElementById(`days-${index}`).value;
+        const totalCost = (hotel + food) * days + travel;
+        document.getElementById(`totalCost-${index}`).innerText = `Total Cost: ₹${totalCost}`;
+    }
+
+
+        function searchPlaces() {
+            const query = document.getElementById('searchBox').value.toLowerCase();
+            const filteredPlaces = places.filter(place => place.name.toLowerCase().includes(query));
+            displayPlaces(filteredPlaces);
+        }
+        function viewMap(mapUrl) {
+            window.open(mapUrl, '_blank');
+        }
+
+        function submitReview(index) {
+            const reviewInput = document.getElementById(`review-${index}`);
+            const reviewText = reviewInput.value;
+            if (reviewText) {
+                const reviewContainer = document.getElementById(`reviews-${index}`);
+                const newReview = document.createElement('p');
+                newReview.textContent = `⭐ ${reviewText}`;
+                reviewContainer.appendChild(newReview);
+                reviewInput.value = '';
+            }
+        }
+
+
+
+        displayPlaces(places);
+    </script>
+</body>
+</html>
